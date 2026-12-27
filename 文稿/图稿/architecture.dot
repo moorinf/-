@@ -1,0 +1,27 @@
+digraph G {
+  graph [bgcolor="white", pad=0.13, nodesep=0.30, ranksep=0.39, fontname="Microsoft YaHei", fontsize=15, fontcolor="#123758"]
+  node [shape=box, style="filled", fillcolor="#F2F7FC", color="#386991", fontname="Microsoft YaHei", fontsize=15, fontcolor="#123758", penwidth=1.25, margin="0.17,0.09"]
+  edge [arrowsize=0.76, penwidth=1.32, color="#456882", fontname="Microsoft YaHei", fontsize=13, fontcolor="#264B69"]
+  graph [ranksep=0.28,nodesep=0.62,splines=polyline]
+  node [width=3.03, height=0.68]
+  page [label="Vue 3 与 ECharts\n录单、查账、预警与统计",fillcolor="#143D66",color="#143D66",fontcolor="white"]
+  api [label="Spring Boot 接口\n校验请求格式并返回业务结果"]
+  svc [label="库存服务\n核对单号、盘点版本与余额"]
+  db [label="MySQL 8.4\n基础资料、分仓库存、业务流水",shape=cylinder,fillcolor="#E2EEF9"]
+  node [color="#217970",fillcolor="#EDF8F6",fontcolor="#00574E"]
+  data [label="补货试算\n缺口、近 14 天用量与交期"]
+  sample [label="独立试验脚本\n仅输入选定的模拟汇总"]
+  model [label="本地语言模型\n解释数量并提出核对事项"]
+  staff [label="人工复核\n核算建议量，查在途订单",color="#076A61",fillcolor="#076A61",fontcolor="white"]
+  {rank=same;page;data}
+  {rank=same;api;sample}
+  {rank=same;svc;model}
+  {rank=same;db;staff}
+  page->api [dir=both,label="  HTTP / JSON"]
+  api->svc [dir=both,label="  服务调用"]
+  svc->db [dir=both,label="  JDBC 事务"]
+  page->data [label="  台账快照  "]
+  data->sample [style=dashed,color="#217970",label="  固定样例"]
+  sample->model [style=dashed,color="#217970",label="  本机接口"]
+  model->staff [style=dashed,color="#217970",label="  文本建议"]
+}

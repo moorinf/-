@@ -1,0 +1,50 @@
+digraph G {
+  graph [bgcolor="white", pad=0.13, nodesep=0.30, ranksep=0.39, fontname="Microsoft YaHei", fontsize=15, fontcolor="#123758"]
+  node [shape=box, style="filled", fillcolor="#F2F7FC", color="#386991", fontname="Microsoft YaHei", fontsize=15, fontcolor="#123758", penwidth=1.25, margin="0.17,0.09"]
+  edge [arrowsize=0.76, penwidth=1.32, color="#456882", fontname="Microsoft YaHei", fontsize=13, fontcolor="#264B69"]
+  graph [nodesep=0.56,ranksep=0.50, splines=line]
+  node [shape=plain, margin=0, style=solid,fontsize=14]
+  api [label=<
+    <TABLE BORDER="0" COLOR="#386991" CELLBORDER="1" CELLSPACING="0" CELLPADDING="6">
+      <TR><TD WIDTH="219" BGCOLOR="#143D66"><FONT COLOR="white"><B>Api　接口</B></FONT></TD></TR>
+      <TR><TD ALIGN="LEFT" BALIGN="LEFT" BGCOLOR="#F2F7FC">− service : Inventory</TD></TR>
+      <TR><TD ALIGN="LEFT" BALIGN="LEFT" BGCOLOR="#F2F7FC">~ state() : State<BR/>~ record(Command) : Flow</TD></TR>
+    </TABLE>>]
+  inv [label=<
+    <TABLE BORDER="0" COLOR="#386991" CELLBORDER="1" CELLSPACING="0" CELLPADDING="6">
+      <TR><TD WIDTH="213" BGCOLOR="#143D66"><FONT COLOR="white"><B>Inventory　库存服务</B></FONT></TD></TR>
+      <TR><TD ALIGN="LEFT" BALIGN="LEFT" BGCOLOR="#F2F7FC">− db : JdbcTemplate</TD></TR>
+      <TR><TD ALIGN="LEFT" BALIGN="LEFT" BGCOLOR="#F2F7FC">+ read() : State<BR/>+ post(Command) : Flow<BR/>~ change(…) : int<BR/>− append(Flow) : void</TD></TR>
+    </TABLE>>]
+  cmd [label=<
+    <TABLE BORDER="0" COLOR="#217970" CELLBORDER="1" CELLSPACING="0" CELLPADDING="6">
+      <TR><TD WIDTH="210" BGCOLOR="#076A61"><FONT COLOR="white"><B>Command　业务请求</B></FONT></TD></TR>
+      <TR><TD ALIGN="LEFT" BALIGN="LEFT" BGCOLOR="#F0F8F7">requestId : UUID<BR/>warehouseId, partId : int<BR/>type : String<BR/>quantity, version : Integer</TD></TR>
+    </TABLE>>]
+  bal [label=<
+    <TABLE BORDER="0" COLOR="#217970" CELLBORDER="1" CELLSPACING="0" CELLPADDING="6">
+      <TR><TD WIDTH="211" BGCOLOR="#076A61"><FONT COLOR="white"><B>Balance　分仓库存</B></FONT></TD></TR>
+      <TR><TD ALIGN="LEFT" BALIGN="LEFT" BGCOLOR="#F0F8F7">warehouseId, partId : int<BR/>opening, qty : int<BR/>safety, version : int</TD></TR>
+    </TABLE>>]
+  flow [label=<
+    <TABLE BORDER="0" COLOR="#217970" CELLBORDER="1" CELLSPACING="0" CELLPADDING="6">
+      <TR><TD WIDTH="210" BGCOLOR="#076A61"><FONT COLOR="white"><B>Flow　变动明细</B></FONT></TD></TR>
+      <TR><TD ALIGN="LEFT" BALIGN="LEFT" BGCOLOR="#F0F8F7">id : long　 type : String<BR/>quantity, delta : int<BR/>beforeQty, afterQty : int<BR/>amount : BigDecimal</TD></TR>
+    </TABLE>>]
+  state [label=<
+    <TABLE BORDER="0" COLOR="#386991" CELLBORDER="1" CELLSPACING="0" CELLPADDING="6">
+      <TR><TD WIDTH="219" BGCOLOR="#143D66"><FONT COLOR="white"><B>State　查询结果</B></FONT></TD></TR>
+      <TR><TD ALIGN="LEFT" BALIGN="LEFT" BGCOLOR="#F2F7FC">parts : List&lt;Part&gt;<BR/>balances : List&lt;Balance&gt;<BR/>flows : List&lt;Flow&gt;</TD></TR>
+    </TABLE>>]
+  {rank=same; api;inv}
+  {rank=same; cmd;flow}
+  {rank=same; state;bal}
+  api->inv [label="  调用  ",minlen=1,arrowhead=vee]
+  api->cmd [label="  接收",style=dashed,arrowhead=vee]
+  inv->flow [label="  写入并返回",style=dashed,arrowhead=vee]
+  cmd->flow [style=invis]
+  cmd->state [style=invis]
+  state->bal [label="  0..*  ",dir=both,arrowtail=odiamond,arrowhead=none]
+  flow:sw->state:ne [label="  0..*",dir=forward,arrowhead=odiamond]
+  flow->bal [label="  0..* 对 1",dir=none]
+}

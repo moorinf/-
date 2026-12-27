@@ -1,0 +1,45 @@
+digraph G {
+  graph [bgcolor="white", pad=0.13, nodesep=0.30, ranksep=0.39, fontname="Microsoft YaHei", fontsize=15, fontcolor="#123758"]
+  node [shape=box, style="filled", fillcolor="#F2F7FC", color="#386991", fontname="Microsoft YaHei", fontsize=15, fontcolor="#123758", penwidth=1.25, margin="0.17,0.09"]
+  edge [arrowsize=0.76, penwidth=1.32, color="#456882", fontname="Microsoft YaHei", fontsize=13, fontcolor="#264B69"]
+  graph [nodesep=0.48,ranksep=0.38]
+  node [shape=plain, margin=0, style=solid,fontsize=14]
+  graph [ranksep=0.31, nodesep=0.53]
+  supplier [label=<
+    <TABLE BORDER="0" COLOR="#386991" CELLBORDER="1" CELLSPACING="0" CELLPADDING="6">
+      <TR><TD WIDTH="178" BGCOLOR="#143D66"><FONT COLOR="white"><B>supplier　供应商</B></FONT></TD></TR>
+      <TR><TD ALIGN="LEFT" BALIGN="LEFT" BGCOLOR="#F2F7FC">PK　id<BR/>UQ　name</TD></TR>
+    </TABLE>>]
+  part [label=<
+    <TABLE BORDER="0" COLOR="#386991" CELLBORDER="1" CELLSPACING="0" CELLPADDING="6">
+      <TR><TD WIDTH="197" BGCOLOR="#143D66"><FONT COLOR="white"><B>part　备件</B></FONT></TD></TR>
+      <TR><TD ALIGN="LEFT" BALIGN="LEFT" BGCOLOR="#F2F7FC">PK　id　　UQ　code<BR/>FK　supplier_id<BR/>规格、单位与参考价</TD></TR>
+    </TABLE>>]
+  warehouse [label=<
+    <TABLE BORDER="0" COLOR="#386991" CELLBORDER="1" CELLSPACING="0" CELLPADDING="6">
+      <TR><TD WIDTH="178" BGCOLOR="#143D66"><FONT COLOR="white"><B>warehouse　仓库</B></FONT></TD></TR>
+      <TR><TD ALIGN="LEFT" BALIGN="LEFT" BGCOLOR="#F2F7FC">PK　id<BR/>UQ　name</TD></TR>
+    </TABLE>>]
+  balance [label=<
+    <TABLE BORDER="0" COLOR="#217970" CELLBORDER="1" CELLSPACING="0" CELLPADDING="6">
+      <TR><TD WIDTH="226" BGCOLOR="#076A61"><FONT COLOR="white"><B>balance　分仓库存</B></FONT></TD></TR>
+      <TR><TD ALIGN="LEFT" BALIGN="LEFT" BGCOLOR="#F0F8F7">PK / FK　warehouse_id<BR/>PK / FK　part_id<BR/>opening, qty, safety, version</TD></TR>
+    </TABLE>>]
+  movement [label=<
+    <TABLE BORDER="0" COLOR="#217970" CELLBORDER="1" CELLSPACING="0" CELLPADDING="6">
+      <TR><TD WIDTH="250" BGCOLOR="#076A61"><FONT COLOR="white"><B>movement　变动流水</B></FONT></TD></TR>
+      <TR><TD ALIGN="LEFT" BALIGN="LEFT" BGCOLOR="#F0F8F7">PK　id　　UQ　request_id<BR/>FK　(warehouse_id, part_id)<BR/>kind, quantity, delta<BR/>before_qty, after_qty, amount</TD></TR>
+    </TABLE>>]
+  {rank=same;supplier;part}
+  {rank=same;warehouse;balance}
+  edge [label="  1 对多  ",dir=both,arrowtail=teetee,arrowhead=crowodot]
+  supplier->part
+  warehouse->balance
+  part->balance
+  balance->movement
+  supplier->warehouse [style=invis,label=""]
+  key [label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="1" CELLPADDING="3"><TR><TD ALIGN="LEFT"><B>键与约束</B></TD></TR><TR><TD ALIGN="LEFT">PK　主键</TD></TR><TR><TD ALIGN="LEFT">FK　外键</TD></TR><TR><TD ALIGN="LEFT">UQ　唯一约束</TD></TR></TABLE>>]
+  {rank=same;key;movement}
+  warehouse->key [style=invis,label=""]
+  key->movement [style=invis,label=""]
+}

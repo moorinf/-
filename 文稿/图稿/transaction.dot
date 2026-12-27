@@ -1,0 +1,28 @@
+digraph G {
+  graph [bgcolor="white", pad=0.13, nodesep=0.30, ranksep=0.39, fontname="Microsoft YaHei", fontsize=15, fontcolor="#123758"]
+  node [shape=box, style="filled", fillcolor="#F2F7FC", color="#386991", fontname="Microsoft YaHei", fontsize=15, fontcolor="#123758", penwidth=1.25, margin="0.17,0.09"]
+  edge [arrowsize=0.76, penwidth=1.32, color="#456882", fontname="Microsoft YaHei", fontsize=13, fontcolor="#264B69"]
+  graph [ranksep=0.27, nodesep=0.55]
+  node [width=2.70]
+  start [label="按仓库和备件锁定库存行",fillcolor="#143D66",fontcolor="white",color="#143D66",group="main"]
+  existing [shape=diamond,label="单号已存在？",group="main",height=0.66]
+  valid [shape=diamond,label="数量和版本有效？",group="main",height=0.74]
+  update [label="计算变动量，更新余额和版本",group="main"]
+  append [label="写入同一事务的流水",group="main"]
+  end [label="提交事务，返回本笔结果",group="main",fillcolor="#076A61",fontcolor="white",color="#076A61"]
+  node [width=2.92]
+  previous [label="同单重发返回原结果\n同号异单拒绝记账", color="#217970",fillcolor="#EDF8F6",fontcolor="#00574E",group="alt"]
+  invalid [label="拒绝超额领用或过期盘点\n提示重新核对",fillcolor="#FFF6EE",color="#A86125",fontcolor="#85450D",group="alt"]
+  undo [label="写入失败时回滚整笔事务\n保留原余额和版本",fillcolor="#FFF6EE",color="#A86125",fontcolor="#85450D",group="alt"]
+  {rank=same;existing;previous}
+  {rank=same;valid;invalid}
+  {rank=same;append;undo}
+  start->existing
+  existing->previous [label=" 是 "]
+  existing->valid [label="  否"]
+  valid->invalid [label=" 否 "]
+  valid->update [label="  是"]
+  update->append
+  append->undo [label=" 异常 ",color="#A86125"]
+  append->end [label="  成功"]
+}
