@@ -1,0 +1,50 @@
+[
+  [
+    "BACCHETTI A, SACCANI N. Spare parts classification and demand forecasting for stock control: Investigating the gap between research and practice[J]. Omega, 2012, 40(6): 722–737.",
+    "https://doi.org/10.1016/j.omega.2011.06.008"
+  ],
+  [
+    "CROSTON J D. Forecasting and stock control for intermittent demands[J]. Operational Research Quarterly, 1972, 23(3): 289–303.",
+    "https://doi.org/10.1057/jors.1972.50"
+  ],
+  [
+    "SYNTETOS A A, BOYLAN J E. On the bias of intermittent demand estimates[J]. International Journal of Production Economics, 2001, 71(1–3): 457–466.",
+    "https://doi.org/10.1016/S0925-5273(00)00143-2"
+  ],
+  [
+    "FRAPPE. ERPNext documentation: Stock Entry[EB/OL].",
+    "https://docs.frappe.io/erpnext/stock-entry"
+  ],
+  [
+    "FRAPPE. ERPNext documentation: Stock Reconciliation[EB/OL].",
+    "https://docs.frappe.io/erpnext/stock-reconciliation"
+  ],
+  [
+    "ODOO. Odoo 18.0 documentation: Reordering rules[EB/OL].",
+    "https://www.odoo.com/documentation/18.0/applications/inventory_and_mrp/inventory/warehouses_storage/replenishment/reordering_rules.html"
+  ],
+  [
+    "VUE.JS. Introduction: The progressive JavaScript framework[EB/OL].",
+    "https://vuejs.org/guide/introduction.html"
+  ],
+  [
+    "APACHE SOFTWARE FOUNDATION. Apache ECharts handbook: Basic Line Chart[EB/OL].",
+    "https://echarts.apache.org/handbook/en/how-to/chart-types/line/basic-line/"
+  ],
+  [
+    "SPRING. Spring Framework reference: Using @Transactional[EB/OL].",
+    "https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html"
+  ],
+  [
+    "ORACLE. MySQL 8.4 Reference Manual: Locking Reads[EB/OL].",
+    "https://dev.mysql.com/doc/refman/8.4/en/innodb-locking-reads.html"
+  ],
+  [
+    "DOCKER. The Compose application model[EB/OL].",
+    "https://docs.docker.com/compose/intro/compose-application-model/"
+  ],
+  [
+    "NIST. Artificial Intelligence Risk Management Framework: Generative Artificial Intelligence Profile[R]. Gaithersburg: National Institute of Standards and Technology, 2024. NIST AI 600-1.",
+    "https://doi.org/10.6028/NIST.AI.600-1"
+  ]
+]

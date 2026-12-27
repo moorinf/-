@@ -1,0 +1,63 @@
+# 摘要
+维修班组从一号仓领走八只轴承，仓管员核对单据后应有十只，清点货架却只找到九只。此时若把差额补记为领用，账面数量虽然与实物相符，消耗报表却多出一只。采购人员再按这份报表估算用量，盘点差异就会影响订货。本课题从这一问题出发，研究如何在分仓管理的条件下保留库存变化的依据，并给出可以复核的补货建议。
+初期工作比较了现有库存软件的收发、盘点与补货方法，确定以仓库和备件的组合作为库存记录的标识。系统采用 Vue 3 构建页面，通过 Spring Boot 处理单据，将余额变更和流水写入放在同一数据库事务中。系统分别记录采购、领用和盘点差异，按仓库判断是否低于安全库存。
+在包含两个仓库、十二种备件的模拟样例中，向本机服务提交七次请求，产生四笔新流水。重复请求返回原单，超额领用和使用旧版本的盘点均被拒绝。一号仓样例轴承的期末数量为十七只，与 MySQL 中按流水复算的结果一致。若把盘亏的一只并入领用，样例期内该仓该型号的领用量将高估 12.5%。
+盘点后、采购入库前，库存缺口为三只。按近十四天领用八只、七天后到货试算，等待期预计使用四只，建议补七只。一次本地模型试验表明，模型能解释这两个数量的差别，并提醒核对在途订单，但回复超出字数要求。下一阶段将重点验证多人同时领用、盘点复核和不同需求条件下的补货策略。
+@key 关键词：|备件库存，分仓管理，盘点差异，安全库存，补货决策
+@page
+# ABSTRACT
+A maintenance crew collects eight bearings from a warehouse. The records show that ten should remain, but a physical count finds only nine. Recording the missing bearing as another issue would reconcile the balance while overstating consumption. This project examines how a warehouse can preserve the distinction between a documented issue and a count discrepancy when deciding how much to order.
+The prototype keeps a separate balance for each part at each warehouse. A Vue 3 interface submits transactions to a Spring Boot service. The service updates the balance and writes a movement record in a single MySQL transaction. Only documented issues contribute to the consumption figures used for replenishment.
+A simulated case covered twelve parts at two warehouses. Seven requests produced four new records. One retry returned the original record. The service rejected an excessive issue and a count based on an outdated balance. The closing balance of seventeen bearings at the first warehouse agreed with an independent calculation from the movement records. Treating the shortage as consumption would have overstated issues of this part at this warehouse by 12.5%.
+Immediately after the count, the warehouse was three bearings below its safety stock. The crew had used eight bearings in fourteen days. At that rate, it would need another four during a seven-day lead time. The resulting order suggestion was seven bearings. In one trial, a local language model explained the calculation and flagged outstanding orders for review, although its reply exceeded the requested length. Further tests will address concurrent issues, count approvals and intermittent demand.
+@key Keywords: |spare parts, stock counts, safety stock, replenishment
+@page
+# 目 录
+@目录
+@page
+# 第一章  项目主要内容
+## 1.1  项目背景
+设备维修常常要等一只轴承、一条传动带或者一枚继电器。对维修班组来说，先要确认配件规格是否匹配，再要确认领料地点有没有现货。若只显示企业各仓合计的数量，即使总数充足，现场也可能无法按时拿到所需的备件。
+备件的消耗形态也有差别。某些易损件每天都要更换，另一些零件长时间没有领用，一次集中检修就可能用掉多只。备件分类与需求预测研究讨论了不同品种的管理方法及其在实践中的应用难点[1]。对一座尚未建立可靠台账的仓库，首先得分清哪些减少来自正常领用，哪些来自盘点调整。
+@图 01-overview.png|415|图 1-1　两仓模拟数据下的库存总览（领用演示前）|6|6
+图 1-1 展示了为本课题制作的原型。下方的预警清单按仓库和备件逐行列示。初始样例中有四条记录低于各自的安全库存。仓管员点击某一行即可查看该仓库的缺口，采购人员还需要结合近期领用和到货时间判断是否补货。
+本文围绕一号仓的深沟球轴承展开。该型号在两个仓库均有存货，便于检查一次领用是否错误地影响了另一处库存。演示数据均按业务规则构造，图中的日期、供应商、数量及金额只用于复现实验。
+@page
+## 1.2  同类软件调研与需求分析
+补货决策需要考虑需求发生的时间。两周内每天零星领用和仅在最后一天集中领用，即使合计相同，对采购的含义也可能完全不同。Croston 将间歇性需求的发生间隔和非零需求量分别处理[2]，后续研究又讨论了估计偏差[3]。本课题只有短期模拟记录，初期选取易于复算的日均用量作为比较基准。后续取得更长的历史序列后，再按相同的预测窗口比较不同方法。
+调研以公开操作文档为依据，分别考察仓管员怎样登记一笔业务、主管怎样核对差异，以及采购人员怎样确定补货时点。比较对象为 ERPNext 的库存业务与盘点功能[4-5]、Odoo 18 的补货规则[6]。表 1-1 记录与本课题直接有关的功能。调研未涉及企业现场访谈，也未对两套软件进行性能排名。
+@表 survey
+以一次盘点为例，人工登记时可以把原来的十只直接改成九只。这种做法能很快给出新余额，下一班人员却无法知道这一只究竟去了哪里。参照表 1-1 的盘点做法，系统应保留原数、实盘数、差额及业务说明。主管发现差异后，便可沿时间顺序核对收发记录，再决定是否需要补录遗漏的单据。
+两套软件的文档也提示了业务边界。调拨要同时登记来源仓和目的仓，缺少任意一侧都无法对账。本次先让两仓相互独立，若需要跨仓领料，应另行记录调拨过程，不能用两次盘点代替。
+本阶段把需求分为两类。收发、盘点与预警必须给出唯一且可重复的结果，便于对账。补货分析则需要列明假设，让采购人员在查看缺口的同时，知道还有哪些信息需要另行确认。
+@page
+## 1.3  主要用例与预期效果
+系统面向仓管员和库存主管两类主要使用者。仓管员办理业务，库存主管负责维护资料、核对差异和审阅报表。采购人员据此决定是否下单。图 1-2 描述目标分工，原型先用一套只读基础资料验证操作流程，角色权限与复核审批留到后续实现。
+@图 usecase.png|414|图 1-2　备件库存管理系统主要用例|6|8
+领用出库的前提是仓库中存在指定规格的备件。仓管员选择仓库和备件，填写领用班组与正整数数量。页面预览本次变动及结余。确认后，服务读取最新余额，若足够发放则记录单据并返回新余额。领用后低于安全库存时，系统提示缺口。若申请数量超过现有数量，必须明确告知最多能领多少。
+盘点时输入货架上实际数到的数量。若清点期间发生过新的收发，原来的账面数已经失效，系统应要求重新核对。差异得到确认后，账面余额与实盘数一致，领用报表保持原值。对于仍待调查的差异，主管能从单据追溯原数与经办说明。
+预期效果可以用三个问题检查。第一，同一张单重复提交，库存是否只变动一次？第二，从期初数逐笔复算，能否得到每个仓库的期末数？第三，改变到货天数后，采购人员能否根据页面列出的数据独立算出建议量？第四章按这些问题逐项验证。
+@page
+# 第二章  项目实施方案
+## 2.1  系统架构与技术路线
+浏览器用 Vue 3 组织库存台账、单据窗口和筛选状态，使用 ECharts 绘制区间收发趋势[7-8]。用户提交业务时，页面只提供仓库、备件、业务类型、数量、说明、请求编号和所见版本。单价、原余额和变动量均由服务端根据当前记录确定，避免客户端自行提交一个无法解释的新余额。
+@图 architecture.png|406|图 2-1　联机原型的业务路径与独立的模型解释试验|6|7
+如图 2-1 左侧所示，接口接收单据，库存服务负责判断能否执行，数据库保存业务结果。单次记账用 Spring 的声明式事务管理[9]，在事务内锁定目标行并检查最新余额[10]。同一服务处理采购、领用和盘点，使三种业务接受相同的编号检查与金额核对。
+右侧虚线表示独立试验。补货页面能根据台账即时计算建议量。模型试验脚本另取固定样例的汇总值，提交给本机模型并保存答复。页面展示这次试验的存档。模型出现错误、超时或无法启动时，仓管员仍可照常登记领用和查询库存。
+@page
+## 2.2  单据处理与库存更新
+一张单据会改变两个地方。台账需要显示最新数量，流水则要说明数量为什么变化。若两次写入分开提交，任何一次中断都可能使两边不一致。因此按图 2-2 的顺序处理，将余额、版本和流水放在同一事务中提交。
+@图 transaction.png|366|图 2-2　库存行存在时的单据处理流程|4|6
+采购入库的变动量取正的验收数量，领用出库取负的发放数量，盘点取实盘数减原账面数。数量变更后应满足以下关系。
+@式 期末数 ＝ 期初数 ＋ 采购入库量 − 领用出库量 ＋ 盘点净差额
+若客户端没有收到成功响应，可以保留原请求编号重发。服务在锁定库存行后查找已有流水。仓库、备件、业务类型、数量与说明均相同，就返回原结果。相同编号携带不同内容时则拒绝该单，防止一张旧单掩盖另一笔真实业务。
+盘点还要比较版本号。例如打开单据时有十二只，随后又发出两只，即使清点员尚未提交，原单据的依据也已经改变。系统要求刷新并重新核对，避免将正常出库误作盘亏。
+@page
+# 第三章  可行性研究
+## 3.1  技术可行性与实施风险
+最简单的设计只保存一列当前数量，查询直接，却难以解释差异。另一种做法只保留流水，每次查询都从期初开始汇总。这便于核查历史，但在总览页面频繁刷新时需要反复计算。综合考虑本课题既要即时查询又要逐笔复算，选用余额表配合流水表。代价是必须保证每次余额变化都有对应的流水，并定期做独立校验。
+目前已能在一台开发机上完成页面操作、服务请求和数据库复算。常规检查可以在独立的内存库重复执行，涉及行锁与隔离级别的问题需回到 MySQL 验证。表 3-1 将主要风险转成可观察的验收条件。
+@表 risks
+## 3.2  经济可行性与应用价值
+初期使用现有计算机运行服务、数据库和本地模型，不需要为此次样例购买专用服务器。投入主要来自开发、准备资料和复核业务的时间。企业部署时还需计入主数据清理、权限配置、备份空间及模型服务费用。
+以每月核对 200 张单据为假设，若每张节省 1 分钟，每月可省下 3 小时 20 分钟。若资料维护和复核新增 2 小时，每月可净省 1 小时 20 分钟。只有这部分时间的价值足以覆盖新增运行成本，方案才有直接的经济收益。以上为估算条件，未引用企业工时或工资数据。
