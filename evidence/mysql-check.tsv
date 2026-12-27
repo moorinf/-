@@ -1,0 +1,8 @@
+id	kind	quantity	delta	before_qty	after_qty	amount	occurred_at
+53	OUT	6	-6	18	12	147.00	2026-12-27 14:00:00
+54	OUT	2	-2	12	10	49.00	2026-12-27 14:00:01
+55	COUNT	9	-1	10	9	24.50	2026-12-27 14:00:02
+56	IN	8	8	9	17	196.00	2026-12-27 14:00:03
+warehouse_id	part_id	qty	safety	warning
+1	1	17	12	0
+2	1	7	6	0

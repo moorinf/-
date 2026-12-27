@@ -1,0 +1,225 @@
+{
+  "fixture": "2026-12-14 / 2026-12-27",
+  "warehouse": 1,
+  "part": "SP-0001",
+  "initial": {
+    "warehouseId": 1,
+    "partId": 1,
+    "opening": 18,
+    "qty": 18,
+    "safety": 12,
+    "version": 0
+  },
+  "control": {
+    "warehouseId": 2,
+    "partId": 1,
+    "opening": 7,
+    "qty": 7,
+    "safety": 6,
+    "version": 0
+  },
+  "steps": [
+    {
+      "action": "领用至阈值",
+      "request": {
+        "requestId": "3db095d2-bd4d-4790-8365-9a2149f35342",
+        "type": "OUT",
+        "quantity": 6,
+        "version": 0,
+        "partId": 1,
+        "warehouseId": 1,
+        "note": "机修一班"
+      },
+      "http": 200,
+      "response": {
+        "id": 53,
+        "requestId": "3db095d2-bd4d-4790-8365-9a2149f35342",
+        "warehouseId": 1,
+        "partId": 1,
+        "type": "OUT",
+        "quantity": 6,
+        "delta": -6,
+        "beforeQty": 18,
+        "afterQty": 12,
+        "unitPrice": 24.5,
+        "amount": 147.0,
+        "note": "机修一班",
+        "at": "2026-12-27T14:00:00"
+      },
+      "balance": 12,
+      "belowSafety": false,
+      "addedRows": 1
+    },
+    {
+      "action": "重复同一单",
+      "request": {
+        "requestId": "3db095d2-bd4d-4790-8365-9a2149f35342",
+        "type": "OUT",
+        "quantity": 6,
+        "version": 0,
+        "partId": 1,
+        "warehouseId": 1,
+        "note": "机修一班"
+      },
+      "http": 200,
+      "response": {
+        "id": 53,
+        "requestId": "3db095d2-bd4d-4790-8365-9a2149f35342",
+        "warehouseId": 1,
+        "partId": 1,
+        "type": "OUT",
+        "quantity": 6,
+        "delta": -6,
+        "beforeQty": 18,
+        "afterQty": 12,
+        "unitPrice": 24.5,
+        "amount": 147.0,
+        "note": "机修一班",
+        "at": "2026-12-27T14:00:00"
+      },
+      "balance": 12,
+      "belowSafety": false,
+      "addedRows": 1
+    },
+    {
+      "action": "再次领用",
+      "request": {
+        "requestId": "0afec012-8d00-4a0d-b6ff-4cba3899e6d9",
+        "type": "OUT",
+        "quantity": 2,
+        "version": 1,
+        "partId": 1,
+        "warehouseId": 1,
+        "note": "机修一班"
+      },
+      "http": 200,
+      "response": {
+        "id": 54,
+        "requestId": "0afec012-8d00-4a0d-b6ff-4cba3899e6d9",
+        "warehouseId": 1,
+        "partId": 1,
+        "type": "OUT",
+        "quantity": 2,
+        "delta": -2,
+        "beforeQty": 12,
+        "afterQty": 10,
+        "unitPrice": 24.5,
+        "amount": 49.0,
+        "note": "机修一班",
+        "at": "2026-12-27T14:00:01"
+      },
+      "balance": 10,
+      "belowSafety": true,
+      "addedRows": 2
+    },
+    {
+      "action": "超额领用",
+      "request": {
+        "requestId": "4dee72e4-4e8a-4197-a348-cfad8caf7406",
+        "type": "OUT",
+        "quantity": 11,
+        "version": 2,
+        "partId": 1,
+        "warehouseId": 1,
+        "note": "机修一班"
+      },
+      "http": 409,
+      "response": {
+        "message": "库存不足，最多可领用 10，本次未记账"
+      },
+      "balance": 10,
+      "belowSafety": true,
+      "addedRows": 2
+    },
+    {
+      "action": "过期盘点",
+      "request": {
+        "requestId": "c41887e9-7386-494e-a91b-3cdc0e1db7e2",
+        "type": "COUNT",
+        "quantity": 9,
+        "version": 1,
+        "partId": 1,
+        "warehouseId": 1,
+        "note": "货架复点"
+      },
+      "http": 409,
+      "response": {
+        "message": "账面数已更新，请刷新后重新盘点"
+      },
+      "balance": 10,
+      "belowSafety": true,
+      "addedRows": 2
+    },
+    {
+      "action": "仓内复点",
+      "request": {
+        "requestId": "9ec95711-e72c-4654-89d1-a63d413354b6",
+        "type": "COUNT",
+        "quantity": 9,
+        "version": 2,
+        "partId": 1,
+        "warehouseId": 1,
+        "note": "货架复点"
+      },
+      "http": 200,
+      "response": {
+        "id": 55,
+        "requestId": "9ec95711-e72c-4654-89d1-a63d413354b6",
+        "warehouseId": 1,
+        "partId": 1,
+        "type": "COUNT",
+        "quantity": 9,
+        "delta": -1,
+        "beforeQty": 10,
+        "afterQty": 9,
+        "unitPrice": 24.5,
+        "amount": 24.5,
+        "note": "货架复点",
+        "at": "2026-12-27T14:00:02"
+      },
+      "balance": 9,
+      "belowSafety": true,
+      "addedRows": 3
+    },
+    {
+      "action": "采购到货",
+      "request": {
+        "requestId": "d3c8e786-443c-4ae0-9b2b-a2b064da18cc",
+        "type": "IN",
+        "quantity": 8,
+        "version": 3,
+        "partId": 1,
+        "warehouseId": 1,
+        "note": "采购到货"
+      },
+      "http": 200,
+      "response": {
+        "id": 56,
+        "requestId": "d3c8e786-443c-4ae0-9b2b-a2b064da18cc",
+        "warehouseId": 1,
+        "partId": 1,
+        "type": "IN",
+        "quantity": 8,
+        "delta": 8,
+        "beforeQty": 9,
+        "afterQty": 17,
+        "unitPrice": 24.5,
+        "amount": 196.0,
+        "note": "采购到货",
+        "at": "2026-12-27T14:00:03"
+      },
+      "balance": 17,
+      "belowSafety": false,
+      "addedRows": 4
+    }
+  ],
+  "reconciliation": {
+    "balances": 24,
+    "flows": 56,
+    "amounts": {
+      "OUT": "9203.10",
+      "IN": "2740.30",
+      "COUNT": "24.50"
+    }
+  }
+}
