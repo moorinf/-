@@ -1,0 +1,139 @@
+[
+  {
+    "title": "企业备件库存管理系统的设计与实现",
+    "subtitle": "开题与初期汇报",
+    "seconds": 18,
+    "cues": [
+      "各位老师好。今天我用仓库里的一只轴承来介绍我的课题。账上写着十只，货架只有九只，少掉的这一只该不该算成车间领用？这个判断会影响报表，也会改变补货建议。"
+    ],
+    "sources": [
+      "电子科技大学本科毕业设计任务书，主要任务和预期成果。",
+      "校徽及版式取自电子科技大学信息与软件工程学院初期汇报样稿。"
+    ]
+  },
+  {
+    "title": "研究背景",
+    "subtitle": "同一型号的轴承分放在两个仓库，维修班组能领到多少只？",
+    "seconds": 27,
+    "cues": [
+      "这里是用模拟数据运行的库存总览。样例里有十二种备件，分别放在两个仓库，所以有二十四条库存记录。图上四条预警对应四个具体的仓库和备件组合。",
+      "以 6204 轴承为例，一号仓原来有十八只，二号仓有七只。班组在一号仓领用，要先查这个仓库可发多少。"
+    ],
+    "sources": [
+      "evidence/screens/01-overview.png，进入样例后，操作前。",
+      "backend/src/main/resources/sample.json，仓库、备件和初始余额。"
+    ]
+  },
+  {
+    "title": "方案选择",
+    "subtitle": "仓库需要知道哪一笔业务改变了库存，也需要知道何时该补货",
+    "seconds": 31,
+    "cues": [
+      "我查阅了两套系统的公开操作文档。ERPNext 的盘点功能会对照账面与实盘，Odoo 的补货规则会考虑预测数量和到货时间。",
+      "本课题先把基础资料、采购入库、领用出库、查询盘点和报表连起来。只有数字可以核对，才把汇总交给模型解释。"
+    ],
+    "sources": [
+      "https://docs.frappe.io/erpnext/stock-reconciliation",
+      "https://docs.frappe.io/erpnext/stock-entry",
+      "https://www.odoo.com/documentation/18.0/applications/inventory_and_mrp/inventory/warehouses_storage/replenishment/reordering_rules.html",
+      "docs/课题范围与验证方案.md，范围与验收依据。"
+    ]
+  },
+  {
+    "title": "系统设计",
+    "subtitle": "同一型号在一号仓低于安全库存，在二号仓仍然正常",
+    "seconds": 32,
+    "cues": [
+      "图里是领用后的两行记录。一号仓剩十只，低于十二只。二号仓还有七只，高于自己的六只。即使允许临时调拨，调走一只之后也只能补上一部分缺口。",
+      "Vue 负责展示。Spring Boot 收到单据后，在 MySQL 中锁定对应行，检查数量，把余额和流水放在同一笔事务里。任一步失败，就不应只留下半笔账。"
+    ],
+    "sources": [
+      "evidence/screens/05-compare.png，第二笔领用后。",
+      "backend/src/main/resources/schema.sql，balance 与 movement。",
+      "backend/src/main/java/cn/spares/Inventory.java，post。",
+      "https://dev.mysql.com/doc/refman/8.4/en/innodb-locking-reads.html"
+    ]
+  },
+  {
+    "title": "预警边界",
+    "subtitle": "安全库存为 12 只。第一次领用后刚好达线，第二次领用后才触发预警",
+    "seconds": 29,
+    "cues": [
+      "回到领用时的两个画面。左边是十八只领走六只，刚好剩十二只，系统不报警。右边再领两只，变成十只，系统提示缺两只。",
+      "低于安全库存仍允许合理领用。如果此时申请十一只，仓库只有十只，接口会拒绝超额出库。"
+    ],
+    "sources": [
+      "evidence/screens/03-limit.png、04-warning.png、06-rejected.png。",
+      "evidence/mysql-trace.json，步骤 1、3、4。"
+    ]
+  },
+  {
+    "title": "盘点差异",
+    "subtitle": "把盘亏的 1 只记作领用，会把本期领用量高估 12.5%",
+    "seconds": 36,
+    "cues": [
+      "两次领用一共八只，账面剩十只。实盘只数到九只。现在能确定的只有少了一只，原因还需要复查。",
+      "如果直接把少的这一只算成领用，报表会写成九只。多算的一只除以实际领用的八只，结果是百分之十二点五。程序将盘亏另记一笔，按参考单价单列二十四元五角。"
+    ],
+    "sources": [
+      "evidence/mysql-trace.json，领用单 53、54 和盘点单 55。",
+      "evidence/screens/07-count.png，确认前的盘点预览。",
+      "反事实计算为 (9 − 8) ÷ 8 = 12.5%，仅适用于本样例。"
+    ]
+  },
+  {
+    "title": "原型验证",
+    "subtitle": "7 次请求只新增 4 笔流水，复算余额与数据库一致",
+    "seconds": 35,
+    "cues": [
+      "从下往上读这四笔流水。领用六只、再领两只、盘亏一只，最后验收入库八只。用十八减六、减二、减一、加八，得到十七只。",
+      "另外三次请求里，一次是重复发送同一张领用单，系统返回原单。另两次分别是超额领用和使用旧账面数盘点，系统拒绝了它们。二号仓始终为七只。"
+    ],
+    "sources": [
+      "evidence/mysql-trace.json，7 次接口请求与响应。",
+      "evidence/mysql-check.tsv，实际 MySQL 对账查询。",
+      "evidence/screens/10-ledger.png，同输入的独立浏览器演练。"
+    ]
+  },
+  {
+    "title": "补货试算",
+    "subtitle": "盘点后还差 3 只，为什么要建议补 7 只？",
+    "seconds": 39,
+    "cues": [
+      "这页回到采购到货之前。货架上有九只，离安全库存差三只。过去十四天领用了八只。如果等七天才能到货，就按这段时间估算还会领走四只。",
+      "预计到货前剩五只，补七只才回到十二只。这个试算假定没有在途订单。上一页入库八只是一笔事先设定的测试单，和建议量没有因果关系。"
+    ],
+    "sources": [
+      "evidence/model-trial.json，facts.cases。",
+      "evidence/补货建议对照.md，假设到货时间为 0、7 和 14 天。",
+      "建议量 = 缺口 + 等待期预计用量。只对低于安全库存的记录触发。"
+    ]
+  },
+  {
+    "title": "模型复核",
+    "subtitle": "程序负责计算，模型解释补货理由，采购人员核对后再决定",
+    "seconds": 32,
+    "cues": [
+      "在这次试验中，我只把模拟汇总和程序算好的几种情形发给本地模型。它说清了为什么建议补七只，还提醒要查在途订单和实际交期。",
+      "不过，我要求回复控制在一百二十字以内，实际输出了一百七十个字符。一次回答能说明接口可行，还不能证明回复一直可靠。模型没有下单权限。"
+    ],
+    "sources": [
+      "tools/model_trial.py，回环接口的单次请求。",
+      "evidence/model-trial.json，messages 与 answer 原文。",
+      "字符数按 Python len 统计，含标点与数字，其中汉字 141 个。"
+    ]
+  },
+  {
+    "title": "后续计划",
+    "subtitle": "前 8 周已完成方案论证和样例验证，下一步将验证多人同时操作的情况",
+    "seconds": 21,
+    "cues": [
+      "接下来会先完善主数据维护、授权与盘点复核，再测试多个人同时领用最后几只备件的情况。最后验证 Linux 部署和备份恢复。",
+      "当前结论只适用于模拟数据。系统能否降低真实企业的缺件次数和资金占用，还需要用实际业务记录比较。谢谢各位老师。"
+    ],
+    "sources": [
+      "docs/课题范围与验证方案.md，二十周安排。",
+      "电子科技大学本科毕业设计任务书，GR4.2、GR5.2、GR7.2。"
+    ]
+  }
+]
