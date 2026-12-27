@@ -1,0 +1,53 @@
+{
+  "model": "qwen4-35b-a3b-gsq-rco-iq3_xxs-abliterated",
+  "facts": {
+    "unit": "只",
+    "stock": 9,
+    "safety": 12,
+    "issued14d": 8,
+    "countDelta": -1,
+    "gap": 3,
+    "cases": [
+      {
+        "leadDays": 0,
+        "cover": 0,
+        "suggested": 3
+      },
+      {
+        "leadDays": 7,
+        "cover": 4,
+        "suggested": 7
+      },
+      {
+        "leadDays": 14,
+        "cover": 8,
+        "suggested": 11
+      }
+    ]
+  },
+  "messages": [
+    {
+      "role": "system",
+      "content": "你是仓管员的分析助手。只用给定汇总。不要编造原因、销量、供应商、订单或执行采购。"
+    },
+    {
+      "role": "user",
+      "content": "下面是模拟数据。stock 是复点后的实存，safety 是安全库存，issued14d 是14天的领用，countDelta 是单独的盘点差异，gap 是安全库存缺口。cases 中 leadDays 为到货天数，cover 为等待期预计消耗，suggested 是规则算出的建议量。用一段自然中文，120字以内，解释缺口与7天到货情形的建议量为什么不同，说明盘亏不能算领用及下单前要核实的事项。不要标题、列表或推理过程。{\"unit\": \"只\", \"stock\": 9, \"safety\": 12, \"issued14d\": 8, \"countDelta\": -1, \"gap\": 3, \"cases\": [{\"leadDays\": 0, \"cover\": 0, \"suggested\": 3}, {\"leadDays\": 7, \"cover\": 4, \"suggested\": 7}, {\"leadDays\": 14, \"cover\": 8, \"suggested\": 11}]}"
+    }
+  ],
+  "temperature": 0,
+  "max_tokens": 1500,
+  "finish": "stop",
+  "answer": "当前实存9只，安全库存12只，缺口3只。7天到货情形下，等待期内预计消耗4只，建议量7只等于缺口3只加等待期消耗4只，比即时到货多出的4只正是为覆盖到货前持续领用的缓冲。盘点差异-1只是账实不符的盘亏，不计入14天领用8只，两者来源不同。下单前需核实盘亏原因、确认安全库存参数是否合理、检查在途订单及供应商实际交期，避免重复下单或遗漏补货。",
+  "usage": {
+    "prompt_tokens": 280,
+    "completion_tokens": 120,
+    "total_tokens": 400,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    }
+  }
+}
