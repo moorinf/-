@@ -134,7 +134,10 @@ def no_borders(table):
 def table(d,entries,cols,aligns,sz=10.5,line=15.5,vert=52):
     t=d.add_table(rows=len(entries),cols=len(cols))
     widths(t,cols)
-    margins(t,vert,84)
+    inset=84
+    margins(t,vert,inset)
+    # Match the explicit cell start inset when an editor changes table alignment.
+    t._tbl.tblPr.insert_element_before(el('tblInd',w=inset,type='dxa'),'w:tblLayout','w:tblLook')
     no_borders(t)
     for n,(row,ls) in enumerate(zip(t.rows,entries)):
         assert len(ls)==len(cols),ls
@@ -142,6 +145,9 @@ def table(d,entries,cols,aligns,sz=10.5,line=15.5,vert=52):
         set1(pr,'cantSplit')
         if not n:set1(pr,'tblHeader')
         for j,(cell,txt) in enumerate(zip(row.cells,ls)):
+            side=set1(cell._tc.get_or_add_tcPr(),'tcMar')
+            for edge in ('start','end'):
+                side.append(el(edge,w=inset,type='dxa'))
             cell.vertical_alignment=WD_CELL_VERTICAL_ALIGNMENT.CENTER
             if not n:
                 cellside(cell,'top','171717',10)
