@@ -4,12 +4,12 @@
 
 ## 已填写信息的提交版
 
-**[下载完整提交包 ZIP（约 4.2 MB）](https://github.com/moorinf/-/raw/refs/heads/main/提交版/初期汇报与报告.zip)**　[浏览全部提交文件](提交版/)
+**[下载完整提交包 ZIP（约 4.2 MB）](https://raw.githubusercontent.com/moorinf/-/main/提交版/初期汇报与报告.zip)**　[浏览全部提交文件](提交版/)
 
 | 材料 | 可编辑文件 | PDF 预览 |
 |---|---|---|
-| 初期报告（21 页） | [下载 Word](https://github.com/moorinf/-/raw/refs/heads/main/提交版/初期报告.docx) | [查看报告](提交版/初期报告.pdf) |
-| 初期汇报（10 页） | [下载 PPT](https://github.com/moorinf/-/raw/refs/heads/main/提交版/初期汇报.pptx) | [查看汇报](提交版/初期汇报.pdf) |
+| 初期报告（21 页） | [下载 Word](https://raw.githubusercontent.com/moorinf/-/main/提交版/初期报告.docx) | [查看报告](提交版/初期报告.pdf) |
+| 初期汇报（10 页） | [下载 PPT](https://raw.githubusercontent.com/moorinf/-/main/提交版/初期汇报.pptx) | [查看汇报](提交版/初期汇报.pdf) |
 
 压缩包只含以上四个文件。报告封面已填姓名、学号和导师信息，汇报封面已填汇报人和指导教师。分享示例时可使用下方未填写个人信息的版本。
 
