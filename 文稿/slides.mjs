@@ -152,9 +152,12 @@ function bars(p,number,series,x,y,w,h,ymax,step,sourceNote,categories){
  const p=page(8,'试算条件　实存 9 只，安全库存 12 只，14 天领用 8 只。假设没有在途与预留，等待期用量向上取整');
  tx(p,'Panel heading','不同到货时间下的建议补货量（只）',70,188,720,45,17.5,navy,true);
  bars(p,8,[{name:'当前缺口（只）',values:names.map(()=>trial.facts.gap),fill:blue},{name:'建议补货量（只）',values:trial.facts.cases.map(c=>c.suggested),fill:teal}],
-      57,238,717,385,12,3,'evidence/model-trial.json，facts.gap 和 facts.cases[].suggested。输入来自盘点后的快照，单位为只。',names);
+      57,238,717,343,12,3,'evidence/model-trial.json，facts.gap 和 facts.cases[].suggested。输入来自盘点后的快照，单位为只。',names);
  point(p,808,203,404,'预计等待 7 天','过去 14 天领用了 8 只。\n按这段时间的日均用量估算，\n等待 7 天还会领走 4 只。');
- point(p,808,406,404,'补到 12 只','到货前预计还剩 5 只，\n补 7 只可恢复到安全库存。\n若已有在途订单，需重新核算。',teal);
+ const misclassified=trial.facts.gap+Math.ceil((actual-diff)*7/14);
+ if(misclassified!==8)throw Error('Counterfactual check');
+ tx(p,'误计盘亏的影响','若把盘亏算成领用，等待期用量从 4.5 只向上取整为 5 只，建议量就会从 7 只增至 8 只。',69,593,1148,53,16.5,navy,true);
+ point(p,808,398,404,'补到 12 只','到货前预计还剩 5 只，\n补 7 只可恢复到安全库存。\n若已有在途订单，需重新核算。',teal);
 }
 {
  const p=page(9,'资料来源　本地模型的一次模拟数据试验。输入已含计算结果，未发送个人资料和实际企业数据');
@@ -184,14 +187,14 @@ const candidatePath=path.join(stage,id+".pptx");
 await(await PresentationFile.exportPptx(deck)).save(candidatePath);
 const sourcesPath=path.join(stage,id+'.sources.json');
 await fs.writeFile(sourcesPath,JSON.stringify(chartSources));
-execFileSync(RUNTIME_PYTHON,[path.join(DOC,'workbooks.py'),candidatePath,sourcesPath,templatePath]);
+const embedded=Number(execFileSync(RUNTIME_PYTHON,[path.join(DOC,'workbooks.py'),candidatePath,sourcesPath,templatePath],{encoding:'utf8'}).trim());
 console.log("STAGED" ,candidatePath,tableOwners,chartOwners);
 const requirements={
  approvedFixedTemplateSlideCount:10,sourceTemplatePath:templatePath,
  // CJK titles require the explicit run check in workbooks.py and visual review.
  requiredNativeTableOwnerSlides:tableOwners,
  requiredNativeChartOwnerSlides:chartOwners,
-
+ ...(embedded===0 ? {materializeLiteralChartWorkbooks:true,chartSources} : {requiredEmbeddedWorkbookChartOwnerSlides:chartOwners})
 };
 const result=await finalizePresentation({...requirements,workspaceDir,candidatePath,finalPath,pythonExecutable:RUNTIME_PYTHON,
  integrityValidatorPath:path.join(SKILL_DIR,"container_tools/inspect_presentation_package_integrity.py"),

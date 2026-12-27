@@ -49,7 +49,9 @@ def main():
     notes=json.loads(Path(sys.argv[2]).read_text('utf-8'))
     parts=unpack(p.read_bytes())
     keys=sorted(k for k in parts if k.endswith('.xlsx'))
-    if len(keys)!=2: raise ValueError('Expected two chart workbooks')
+    # A literal-only exporter relies on the presentation finalizer for its sheets.
+    if len(keys) not in (0,2): raise ValueError('Expected two chart workbooks or two literal charts')
+    print(len(keys))
     for idx,key in enumerate(keys):
         parts[key]=amend(parts[key],list(notes.values())[idx],idx)
     # The Latin-only title validator defers CJK to visual review. Check every
