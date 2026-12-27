@@ -1,0 +1,26 @@
+# 本地配置、密钥和数据
+.env
+.env.*
+!.env.example
+*.local
+private.json
+*.log
+*.pid
+data/
+*.mv.db
+*.trace.db
+
+# 构建输出
+node_modules/
+target/
+dist/
+__pycache__/
+*.pyc
+playwright-report/
+test-results/
+.idea/
+.vscode/
+*.iml
+.DS_Store
+~$*
+*.tmp
