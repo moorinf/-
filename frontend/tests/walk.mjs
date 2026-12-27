@@ -69,11 +69,19 @@ try{
   await snap('10-ledger',page.locator('.box'))
   await find('');await snap('10-all')
   await nav('stats');await snap('11-report')
+  // Print view of the original page: stop before the independently scrollable daily table.
+  const top = await page.locator('.heading').boundingBox()
+  const charts = await page.locator('.charts').boundingBox()
+  await page.screenshot({path:join(dest,'11-summary.png'),clip:{
+    x:top.x-4, y:top.y-4, width:top.width+8, height:charts.y+charts.height-top.y+8
+  }})
   const met=await page.locator('.metric').allInnerTexts()
   assert.ok(met[1].includes('2,740.30')&&met[2].includes('9,203.10'))
   const download=page.waitForEvent('download')
   await button('导出日报').click()
-  assert.match((await download).suggestedFilename(),/\.csv$/)
+  const csv=await download
+  assert.match(csv.suggestedFilename(),/\.csv$/)
+  await csv.saveAs(join(dest,'daily.csv'))
   await page.setViewportSize({width:390,height:844})
   await nav('overview');await page.waitForTimeout(250)
   const size=await page.evaluate(()=>[document.documentElement.scrollWidth,window.innerWidth])
